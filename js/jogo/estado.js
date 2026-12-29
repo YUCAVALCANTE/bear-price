@@ -5,7 +5,7 @@ const VERSAO = 1;
 const novo = () => ({
   v: VERSAO,
   ajustes: { textoMaior: false, contraste: false, animacoes: null, sons: true, metricas: true },
-  missoes: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, diagnostico: false, xp: 0,
+  missoes: {}, avancado: {}, licoes: {}, dias: [], meta: { porSemana: 0 }, revisao: {}, revisoes: [], antesVisto: false, diagnostico: false, xp: 0,
 });
 
 let E = novo(), disponivel = true, aoSalvar = () => {};
@@ -34,16 +34,17 @@ export const hoje = () => Math.floor((Date.now() - new Date().getTimezoneOffset(
 
 // Só o que vai para a nuvem (ajustes ficam no aparelho)
 export function progresso() {
-  const { missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp } = E;
-  return { v: VERSAO, missoes, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp };
+  const { missoes, avancado, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp } = E;
+  return { v: VERSAO, missoes, avancado, licoes, dias, meta, revisao, revisoes, antesVisto, diagnostico, xp };
 }
 
 // Junta o progresso da conta com o deste aparelho sem perder nada dos dois lados.
 export function juntarProgresso(nuvem) {
   if (!nuvem || nuvem.v !== VERSAO) return;
-  for (const [id, m] of Object.entries(nuvem.missoes || {})) {
-    const l = E.missoes[id];
-    if (!l) { E.missoes[id] = m; continue; }
+  E.avancado ||= {};
+  for (const [onde, id, m] of ['missoes', 'avancado'].flatMap(k => Object.entries(nuvem[k] || {}).map(x => [E[k], ...x]))) {
+    const l = onde[id];
+    if (!l) { onde[id] = m; continue; }
     l.etapas = { ...m.etapas, ...l.etapas };
     l.transf = l.transf || m.transf || null;
     l.concluida = l.concluida || m.concluida;
@@ -70,8 +71,13 @@ export function juntarProgresso(nuvem) {
 
 export function limparProgresso() { const aj = E.ajustes; E = novo(); E.ajustes = aj; salvar(); }
 
+// As missões do Porão (nível avançado, id "av-…") ficam numa gaveta só delas: não entram na ordem, nos selos antigos nem no certificado.
+export const ehAvancada = id => String(id).startsWith('av-');
+const gaveta = id => (ehAvancada(id) ? (E.avancado ||= {}) : E.missoes);
+export const registro = id => gaveta(id)[id]; // só lê, não cria
 export function missao(id) {
-  return E.missoes[id] || (E.missoes[id] = { etapas: {}, transf: null, concluida: false, passo: 0, previsoes: {}, erros: [] });
+  const g = gaveta(id);
+  return g[id] || (g[id] = { etapas: {}, transf: null, concluida: false, passo: 0, previsoes: {}, erros: [] });
 }
 
 export function registrarAtividade() {
@@ -96,7 +102,7 @@ export function registrarErro(id, texto) {
   m.erros = [...(m.erros || []), String(texto).slice(0, 200)].slice(-10);
   salvar();
 }
-export function salvarPasso(id, passo) { missao(id).passo = passo; E.ultima = id; salvar(); }
+export function salvarPasso(id, passo) { missao(id).passo = passo; if (!ehAvancada(id)) E.ultima = id; salvar(); }
 export function concluirMissao(id) {
   const m = missao(id);
   if (!m.concluida) { m.concluida = true; m.concluidaEm = Date.now(); }

@@ -36,12 +36,17 @@ dados = {"versao": 1, "atos": ATOS, "mundos": mundos, "ordem": [x for mu in mund
          "missoes": {m["id"]: m for m in missoes}}
 if PROJETO:
     dados["projeto"] = PROJETO
+# nível avançado (o Porão): escrito e gerado depois de tudo, numa seção só dele; não entra em mundos, ordem nem certificado
+from avancado import AVANCADO
+av = AVANCADO["missoes"]
+assert len({m["id"] for m in av} | set(ids)) == len(av) + len(ids) and all(m["id"].startswith("av-") for m in av)
+dados["avancado"] = {"nome": AVANCADO["nome"], "ordem": [m["id"] for m in av], "missoes": {m["id"]: m for m in av}}
 texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
 arq = Path(os.environ["BRP_SAIDA"]) if os.environ.get("BRP_SAIDA") else RAIZ / "conteudo" / "jogo.json"
 if "--conferir" in sys.argv:
     if not arq.exists() or arq.read_text(encoding="utf-8") != texto:
         sys.exit("conteudo/jogo.json desatualizado: rode python3 ferramentas/gerar_conteudo.py")
-    print(f"conteudo/jogo.json em dia: {len(mundos)} mundos, {len(missoes)} missões.")
+    print(f"conteudo/jogo.json em dia: {len(mundos)} mundos, {len(missoes)} missões e {len(av)} avançadas.")
 else:
     arq.write_text(texto, encoding="utf-8")
-    print(f"conteudo/jogo.json gerado: {len(mundos)} mundos, {len(missoes)} missões, {len(texto) // 1024} KB.")
+    print(f"conteudo/jogo.json gerado: {len(mundos)} mundos, {len(missoes)} missões, {len(av)} avançadas, {len(texto) // 1024} KB.")

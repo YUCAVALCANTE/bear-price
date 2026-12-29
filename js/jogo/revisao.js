@@ -2,6 +2,7 @@
 // Acertar de primeira empurra o cartão para mais longe (1, 3, 7, 16 e 35 dias); errar a traz de volta para amanhã.
 import { t, tx, L } from './i18n.js';
 import { h, rico, anunciar, limpar, canto } from './ui.js';
+import { daMissao } from './progresso.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
@@ -15,9 +16,9 @@ const diaDe = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) /
 
 // Fichas de revisão: as perguntas de revisão de cada missão e as etapas de escolha única
 export function itensDisponiveis(C) {
-  const st = E.estado(), itens = [];
-  for (const mid of C.ordem) {
-    const def = C.missoes[mid], reg = st.missoes[mid];
+  const itens = [];
+  for (const mid of [...C.ordem, ...C.avancado.ordem]) {
+    const def = daMissao(C, mid), reg = E.registro(mid);
     if (!reg?.concluida) continue;
     const desde = reg.concluidaEm ? diaDe(reg.concluidaEm) : E.hoje() - 1;
     (def.revisao || []).forEach((ex, k) => itens.push({ id: `rev:${mid}:${k}`, mid, desde, ex }));
@@ -56,7 +57,7 @@ export function telaRevisao(C, raiz) {
     const mw = C.mundos.find(m => m.missoes.includes(it.mid));
     limpar(F.corpo).append(
       mw ? canto(mw.numero, 'pronto', 'canto-mini') : null,
-      h('p', { class: 'kicker' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''} · ${i + 1}/${fila.length}`, ' · ', tx(C.missoes[it.mid].titulo)),
+      h('p', { class: 'kicker' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''} · ${i + 1}/${fila.length}`, ' · ', tx(daMissao(C, it.mid).titulo)),
       rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), (it.ex.contexto || []).map(contexto), x.el, ret);
     dizer(L('Puxe pela memória. Sem pressa.', 'Dig into your memory. No rush.'));
     const b = h('button', { type: 'button', class: 'btn morango', onclick: () => {

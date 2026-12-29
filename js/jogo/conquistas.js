@@ -25,6 +25,8 @@ export const CONQUISTAS = [
     medir: (C, st) => { let m = 0, run = 0, ant = null; for (const d of st.dias) { run = ant === d - 1 ? run + 1 : 1; ant = d; m = Math.max(m, run); } return [Math.min(3, m), 3]; } },
   { id: 'projeto', icone: 'balanca', nome: { pt: 'Projeto final aprovado', en: 'Final project passed' }, desc: { pt: 'Entregar a tabela da padaria.', en: 'Deliver the bakery\'s price list.' },
     medir: (C, st) => [st.missoes['projeto-final']?.concluida ? 1 : 0, 1] },
+  { id: 'avancado', icone: 'lupa', nome: { pt: 'Nível avançado', en: 'Advanced level' }, desc: { pt: 'Concluir as 14 missões do Porão.', en: 'Complete the Cellar\'s 14 missions.' },
+    medir: (C, st) => [C.avancado.ordem.filter(id => st.avancado?.[id]?.concluida).length, C.avancado.ordem.length] },
   { id: 'cozinha', icone: 'pena', nome: { pt: 'Preço da casa', en: 'House price' }, desc: { pt: 'Calcular o preço de 3 produtos seus na cozinha livre.', en: 'Price 3 products of your own in the free kitchen.' },
     medir: (C, st) => [Math.min(3, st.ajustes.cozinha || 0), 3] },
 ];

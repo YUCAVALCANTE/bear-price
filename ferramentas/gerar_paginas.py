@@ -6,7 +6,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 C = json.loads((RAIZ / "conteudo/jogo.json").read_text(encoding="utf-8"))
 S = json.loads((RAIZ / "conteudo/site.json").read_text(encoding="utf-8"))["mundos"]
-V = 2  # versão do CSS: suba ao mudar css/
+V = 4  # versão do CSS: suba ao mudar css/
 URL = "https://yucavalcante.com/bear-price/"
 HORAS = 15
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; "
@@ -146,7 +146,8 @@ perg = [("Preciso saber matemática?", "Do I need to know maths?", "Somar, multi
  ("Serve se eu não vendo comida?", "Is it useful if I don't sell food?", "Serve. A padaria é o exemplo, mas ficha de custo, divisor, taxa por canal e ponto de equilíbrio valem para artesanato, serviço e loja.", "Yes. The bakery is the example, but cost cards, divisors, channel fees and break-even work for crafts, services and shops too."),
  ("O jogo diz qual imposto eu pago?", "Does the game tell me which tax I pay?", "Não. Ele ensina onde o imposto entra na conta e deixa a porcentagem para você preencher. A regra brasileira está mudando aos poucos; quem confirma a sua é um contador.", "No. It teaches where tax goes in the sums and lets you fill in the percentage. Brazilian rules are changing gradually; an accountant can confirm yours."),
  ("Posso fazer com os meus produtos?", "Can I use my own products?", "Pode. A Cozinha livre monta a sua tabela de preços e guarda tudo só no seu aparelho.", "Yes. The Open kitchen builds your own price list and keeps everything only on your device."),
- ("Tem certificado?", "Is there a certificate?", f"Tem, gratuito, de {HORAS} horas, depois das 30 missões e do projeto final. Com a conta opcional, ele ganha um código de verificação.", f"Yes, a free {HORAS}-hour one, after the 30 missions and the final project. With the optional account it gets a verification code.")]
+ ("Tem certificado?", "Is there a certificate?", f"Tem, gratuito, de {HORAS} horas, depois das 30 missões e do projeto final. O Porão, que é o nível avançado, é opcional. Com a conta opcional, ele ganha um código de verificação.", f"Yes, a free {HORAS}-hour one, after the 30 missions and the final project. The Cellar, the advanced level, is optional. With the optional account it gets a verification code.")]
+porao = "".join(f'<li>{img("../", f"porao/{i}.webp", 120, 120, "", "")}<div><b>{d("span", C["avancado"]["missoes"][i]["titulo"])}</b><span class="pl-mundo">{vai("Abre com o mundo " + str(C["avancado"]["missoes"][i]["mundo"]), "Opens with world " + str(C["avancado"]["missoes"][i]["mundo"]))}</span></div></li>' for i in C["avancado"]["ordem"])
 saida["ementa/index.html"] = cabeca("../", "ementa/", "Ementa do curso de precificação grátis · Bear.price", "Os 10 mundos do Bear.price: ficha técnica, custos, margem, markup, taxas, ponto de equilíbrio, descontos, reajuste e tabela de preços.", curso(URL + "ementa/")) + topo("../") + f'''<section class="capa">
   <div class="capa-tx">
     <h1>{img("../", "logo.webp", 900, 339, "capa-logo", "")}<span class="visualmente-oculto">Bear.price: </span><span class="capa-h1">{vai("Curso de precificação, do zero", "Pricing course, from scratch")}</span></h1>
@@ -154,7 +155,7 @@ saida["ementa/index.html"] = cabeca("../", "ementa/", "Ementa do curso de precif
       {duas("p", "Conheça o custo. Ponha o preço. Asse de novo.", "Know the cost. Set the price. Bake again.", "slogan")}
       {duas("p", "O Gabriel acorda cedo, vende tudo e não vê a cor do dinheiro. Em 10 mundos você descobre com ele quanto custa cada bolo, por que a fatia sumiu e que preço escrever na lousa.", "Gabriel gets up early, sells everything and never sees the money. Across 10 worlds you find out with him what each cake costs, why his slice went missing and which price to write on the board.")}
       <p class="acoes"><a class="btn morango grande" href="../">{vai("Entrar na padaria", "Enter the bakery")}</a><a class="btn creme" href="#receitas">{vai("Ver os 10 mundos", "See the 10 worlds")}</a></p>
-      <ul class="fatos"><li><b>30</b> {vai("missões", "missions")}</li><li><b>{HORAS} h</b> {vai("de curso", "of course")}</li><li><b>PT · EN</b> {vai("nos dois idiomas", "in both languages")}</li><li><b>R$ 0</b> {vai("com certificado", "certificate included")}</li></ul>
+      <ul class="fatos"><li><b>30</b> {vai("missões", "missions")}</li><li><b>+14</b> {vai("avançadas", "advanced")}</li><li><b>{HORAS} h</b> {vai("de curso", "of course")}</li><li><b>PT · EN</b> {vai("nos dois idiomas", "in both languages")}</li><li><b>R$ 0</b> {vai("com certificado", "certificate included")}</li></ul>
     </div>
   </div>
   {img("../", "gabriel-feliz.webp", 480, 748, "capa-urso", "")}
@@ -171,6 +172,13 @@ saida["ementa/index.html"] = cabeca("../", "ementa/", "Ementa do curso de precif
   {duas("p", "Dez passos sem dica: ficha, contas do mês, preços por canal, um combo e um reajuste. No fim, você entrega a **tabela completa** e recebe o parecer do Gabriel. Com 75 pontos e as quatro etapas de cálculo certas, o certificado é seu.", "Ten steps with no hints: a cost card, the monthly bills, prices by channel, a combo and a price change. At the end you hand over the **full price list** and get Gabriel's verdict. With 75 points and all four calculation steps right, the certificate is yours.")}
   {duas("p", "**E os seus produtos?** Na Cozinha livre você monta a sua tabela, baixa e imprime. Nada sai do seu aparelho.", "**What about your own products?** In the Open kitchen you build your own list, download it and print it. Nothing leaves your device.")}</div>
   {img("../", "selos/projeto.webp", 260, 260)}
+</section>
+<section class="porao-em" id="porao" aria-labelledby="porao-t"><div class="papel porao-tx">
+  <p class="kicker">{vai("Nível avançado, opcional", "Advanced level, optional")}</p><h2 id="porao-t">{vai("O Porão", "The Cellar")}</h2>
+  {duas("p", "Embaixo da casa ficam as contas que o Gabriel guardou para depois. São **13 missões e um projeto avançado**, com dez bancadas novas. Cada uma abre quando você termina o mundo ligado a ela, na ordem que quiser.", "Under the house are the sums Gabriel put away for later. There are **13 missions and an advanced project**, with ten new benches. Each one opens when you finish the world it's linked to, in any order.")}
+  {duas("p", "O Porão tem contagem e selo próprios. O certificado e as 15 horas do curso não dependem dele.", "The Cellar has its own count and badge. The certificate and the 15 course hours don't depend on it.")}</div>
+  {img("../", "porao/cena.webp", 1040, 460, "porao-cena", "")}
+  <ol class="porao-lista papel">{porao}</ol>
 </section>
 <section class="turma" aria-labelledby="turma-t"><h2 class="faixa-ato" id="turma-t">{vai("Quem passa pela padaria", "Who drops by the bakery")}</h2><ul>{cast}</ul></section>
 <section class="papel perguntas"><h2>{vai("Perguntas de balcão", "Questions at the counter")}</h2>{"".join(f"<details><summary>{vai(q[0], q[1])}</summary>{duas('p', q[2], q[3])}</details>" for q in perg)}

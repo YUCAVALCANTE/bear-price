@@ -66,11 +66,14 @@ def meta(t, c, erro=None):
     if erro: d["erro"] = erro
     return d
 
-MODELOS = {"ficha", "preco", "contas", "semana", "mes", "forno", "combo", "tabela"}
+MODELOS = {"ficha", "preco", "contas", "semana", "mes", "forno", "combo", "tabela",
+           "servir", "acaso", "prazo", "cascata", "pedido", "degraus", "troca", "curva", "teste", "clientes"}  # a segunda linha é do porão
 def din(id, rot, ini, passo=0.1, **k): return {"id": id, "rot": rot, "tipo": "dinheiro", "ini": ini, "passo": passo, **k}
 def qtd(id, rot, ini, passo=1, un=None, **k): return {"id": id, "rot": rot, "tipo": "num", "ini": ini, "passo": passo, **({"un": un} if un else {}), **k}
 def perc(id, rot, ini, passo=1, **k): return {"id": id, "rot": rot, "tipo": "pct", "ini": ini, "passo": passo, "casas": 1, "max": 90, **k}
 def liga(id, rot, ini=False): return {"id": id, "rot": rot, "tipo": "liga", "ini": ini}
+
+def opc(id, rot, ops): return {"id": id, "rot": rot, "tipo": "opc", "ini": "", "ops": [list(o) for o in ops]}
 
 def lab(enunciado, modelo, cenario, metas, solucao, explica, pistas, apoio=None, abrir=False):
     """A bancada: um modelo de contas.js com campos para mexer. solucao = {campo: valor} que cumpre as metas (o CI confere)."""

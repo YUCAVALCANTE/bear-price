@@ -14,7 +14,7 @@ MAX_MAIS_LONGA = 0.40  # a certa é a opção mais longa em no máximo 40% das p
 
 
 def perguntas(c):
-    for mid, m in c["missoes"].items():
+    for mid, m in {**c["missoes"], **c.get("avancado", {}).get("missoes", {})}.items():
         etapas = list(m.get("etapas", [])) + [m.get("transf")] + list(m.get("revisao", []))
         for e in etapas:
             if e and e.get("tipo") == "escolha":

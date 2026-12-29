@@ -103,7 +103,7 @@ export function telaCertificado(C, raiz) {
         h('p', {}, L('Entre na sua conta Code Fauna e o certificado ganha um código e um QR code que qualquer pessoa pode conferir. É opcional: sem conta, ele pode ser impresso do mesmo jeito, só não tem código.', 'Sign in to your Code Fauna account and the certificate gets a code and a QR code anyone can verify. It is optional: without an account it can be printed just the same, only without a code.')),
         h('div', { class: 'acoes esq' }, h('button', { class: 'btn creme', type: 'button', onclick: () => abrirConta() }, L('Entrar na conta Code Fauna', 'Sign in to Code Fauna'))));
 
-  const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
+  const conquistas = calcularConquistas(C, st).filter(c => c.ganha && c.id !== 'avancado'); // o certificado é o do curso: o Porão não muda nada nele
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
     h('p', { class: 'cert-marca' }, 'Code Fauna · Bear.price'),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
