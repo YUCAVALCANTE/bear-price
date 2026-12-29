@@ -1,0 +1,16 @@
+{
+  "name": "Bear.price · Code Fauna",
+  "short_name": "Bear.price",
+  "description": "Precificação do zero, num jogo gratuito na padaria do urso Gabriel.",
+  "lang": "pt-BR",
+  "start_url": "/bear-price/",
+  "scope": "/bear-price/",
+  "display": "standalone",
+  "background_color": "#8d2433",
+  "theme_color": "#8d2433",
+  "icons": [
+    {"src": "img/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
