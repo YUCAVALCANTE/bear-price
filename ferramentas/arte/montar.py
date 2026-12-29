@@ -11,7 +11,9 @@ def ab(f):
     a[..., 3] = np.where(so, a[..., 3] * r, a[..., 3]); return Image.fromarray(a)
 def larg(im, w): return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 def sv(im, n, q=84): im.save(f'{D}/{n}', quality=q, method=6)
-for a, n in (('normal', 'gabriel'), ('feliz', 'gabriel-feliz'), ('preocupa', 'gabriel-preocupa'), ('pisca', 'gabriel-pisca')): sv(larg(ab(f'{F}/gabriel-{a}.webp'), 480), n + '.webp')
+for a, n in (('normal', 'gabriel'), ('feliz', 'gabriel-feliz'), ('preocupa', 'gabriel-preocupa')): sv(larg(ab(f'{F}/gabriel-{a}.webp'), 480), n + '.webp')
+# camadas do Gabriel vivo (CAMADA=base|braco|cabeca python3 urso.py ...), todas do mesmo tamanho, uma sobre a outra
+for a in ('base', 'braco', 'cabeca-normal', 'cabeca-pisca', 'cabeca-feliz', 'cabeca-preocupa'): sv(larg(ab(f'{F}/vivo-{a}.webp') if a == 'base' else Image.open(f'{F}/vivo-{a}.webp').convert('RGBA'), 480), f'vivo-{a}.webp', 86)
 B = {'tito': 'olinguito', 'alba': 'anta', 'rosario': 'galo', 'anselmo': 'quati'}
 for q, f in B.items(): sv(larg(ab(f'{F}/{f}.webp'), 420), q + '.webp')
 # retratos: a cabeça dentro de um biscoito redondo com glacê da cor de cada um

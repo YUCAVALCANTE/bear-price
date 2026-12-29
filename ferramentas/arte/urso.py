@@ -1,7 +1,16 @@
-import sys,numpy as np,cv2
+import os,sys,numpy as np,cv2
 from glace import *
 esc=float(sys.argv[1]) if len(sys.argv)>1 else .6; saida=sys.argv[2] if len(sys.argv)>2 else 'a.png'; humor=sys.argv[3] if len(sys.argv)>3 else 'normal'
 o=Obra(esc)
+# camadas do Gabriel vivo: CAMADA=base (sem cabeça e sem o braço da etiqueta), braco ou cabeca; sem a variável, o biscoito inteiro.
+# O desenho é o mesmo: cada camada é um recorte dele, e a base mostra a massa e o corpo que ficam por baixo.
+CAMADA=os.environ.get('CAMADA'); o.grupo='corpo'; recorte=np.zeros((o.h,o.w),np.float32); _poe=o.poe
+def poe(m,*a,**k):
+    if CAMADA=='base' and o.grupo!='corpo': return
+    if isinstance(m,str): m=o.mask(m)
+    if CAMADA==o.grupo: np.maximum(recorte,m,out=recorte)
+    _poe(m,*a,**k)
+o.poe=poe
 CHOC='#4b2a1b';CHOC2='#6a4029';CREME='#f1dcb4';BRANCO='#fbf5e9';FRUTA='#b3303a';FRUTA2='#8e2230';CROSTA='#c47f34';PRETO='#1d100c';AZUL='#2f5d6b'
 esp=lambda d:f'<path d="{d}"/><path transform="matrix(-1 0 0 1 1600 0)" d="{d}"/>'
 espf=lambda f:f'{f}<g transform="matrix(-1 0 0 1 1600 0)">{f}</g>'
@@ -110,6 +119,7 @@ for x,y,a in((908,1222,122),(880,1262,104),(872,1306,90),(886,1348,72)):
     td=o.mask(f'<g transform="translate({x} {y}) rotate({a})"><ellipse cx="0" cy="-18" rx="25" ry="38"/></g>'); o.poe(td,CHOC,12,17,assenta=9); o.pelo(td,lambda x,y:np.pi,CHOC2,passo=17,comp=26,larg=7,alt=3,borda=5)
 o.poe(o.mask(gd),CREME,9,9,.7,assenta=5)
 # ---------- etiqueta de preco
+o.grupo='braco'
 o.poe(o.mask(etq%T('M296 540 C268 516 262 480 296 478 C332 478 332 516 304 540',9)),FRUTA,7,4.5,.4,assenta=3)
 m=o.mask(etiqueta); o.poe(m,BRANCO,18,22,.6)
 o.poe(o.mask(etq%T('M242 532 L358 532 L412 610 L412 868 L188 868 L188 610Z',7)),AZUL,5,3.5,.6,assenta=3)
@@ -127,6 +137,7 @@ for x,y,a in((240,898,158),(277,878,170),(317,872,182),(356,884,196)):
     td=o.mask(f'<g transform="translate({x} {y}) rotate({a})"><ellipse cx="0" cy="-14" rx="22" ry="31"/></g>'); o.poe(td,CHOC,13,20,assenta=9); o.pelo(td,dirE,CHOC2,passo=17,comp=26,larg=7,alt=3,borda=5)
 o.poe(o.mask(ge),CREME,9,9,.7,assenta=5)
 # ---------- cabeca
+o.grupo='cabeca'
 m=o.treme(o.mask(CAB%espf(orelha)),2,40,90); o.poe(m,CHOC,20,28); o.pelo(m,radial(800,640),CHOC2,passo=25,comp=40,larg=9)
 o.poe(o.mask(CAB%espf(orin)),'#b98a63',6,14,.5)
 mc=o.treme(o.mask(CAB%P(cabeca)),2,50,92); o.poe(mc,CHOC,32,70)
@@ -174,6 +185,7 @@ trigo=''.join(f'<ellipse cx="{800+sx*(18+i*17)}" cy="{432-i*2.2+(-7 if u else 7)
 o.poe(o.mask(H_(trigo)),CROSTA,6,5,.7,assenta=2)
 if saida.endswith('.webp'):   # recorte para o jogo: sombra curta assada junto, sem a toalha
     from forno import Bisc
+    if CAMADA in('braco','cabeca'): o.recorte=recorte
     o.sil=SIL.astype(np.float32); Bisc.assa(o,saida,corta=True,larg=int(sys.argv[4]) if len(sys.argv)>4 else 760); sys.exit()
 # ---------- pano de linho
 Y,X=np.mgrid[0:o.h,0:o.w].astype(np.float32)/esc

@@ -1,18 +1,24 @@
-// Bear.price: o Gabriel vivo. O mesmo biscoito em quatro expressões (normal, piscando, feliz, preocupado), empilhadas; o CSS troca uma
-// pela outra e faz a respiração. Com "reduzir movimento" só troca a expressão. Ao lado (ou embaixo, no celular), o balão com a fala.
+// Bear.price: o Gabriel vivo. O mesmo biscoito em camadas (massa e corpo, braço da etiqueta e cabeça em quatro expressões): o CSS
+// balança a cabeça, acena a etiqueta, pisca e respira. Com "reduzir movimento" ele fica parado e só troca a expressão.
 import { h, bicho, nomeQuem, BICHOS } from './ui.js';
 
 const [W, H] = BICHOS.gabriel;
 export function gabrielVivo(classe = '') {
-  const cara = n => h('img', { class: `gv-${n}`, src: `img/gabriel${n === 'normal' ? '' : `-${n}`}.webp`, alt: '', width: W, height: H, decoding: 'async' });
-  const el = h('div', { class: `gabriel-vivo ${classe}`, 'aria-hidden': 'true' }, ['normal', 'pisca', 'feliz', 'preocupa'].map(cara));
+  const peca = (n, c) => h('img', { class: c, src: `img/${n}.webp`, alt: '', width: W, height: H, decoding: 'async' });
+  const caras = ['normal', 'pisca', 'feliz', 'preocupa'].map(n => peca(`vivo-cabeca-${n}`, `gv-${n}`)), base = peca('vivo-base', 'gv-base'), braco = peca('vivo-braco', 'gv-braco');
+  const el = h('div', { class: `gabriel-vivo carregando ${classe}`, 'aria-hidden': 'true' }, base, braco, h('div', { class: 'gv-cabeca' }, caras));
+  // só aparece inteiro: sem isso, a cabeça poderia chegar depois do corpo. Se faltar uma peça, entra o biscoito de uma peça só.
+  Promise.all([base, braco, caras[0]].map(i => i.decode())).catch(() => el.replaceChildren(peca('gabriel', 'gv-base'))).finally(() => el.classList.remove('carregando'));
   let tempo = null;
-  return { el, reagir(tipo) {
+  const reagir = tipo => {
     clearTimeout(tempo); el.classList.remove('feliz', 'preocupa');
     if (!tipo) return;
-    el.classList.add(tipo);
+    void el.offsetWidth; el.classList.add(tipo);
     if (tipo === 'preocupa') tempo = setTimeout(() => el.classList.remove(tipo), 2600);
-  } };
+  };
+  // tocar nele é só um agrado: ele pula e sorri por um instante
+  el.addEventListener('click', () => { reagir('feliz'); tempo = setTimeout(() => el.classList.remove('feliz'), 2600); });
+  return { el, reagir };
 }
 // O guia das telas focadas: retrato (celular) ou corpo inteiro (computador) com o balão. dizer(texto) troca a fala.
 export function guia(limpar, rico) {
