@@ -106,6 +106,7 @@ export function bancada(ex) {
     const casas = k.tipo === 'dinheiro' ? 2 : k.casas ?? 0;
     const mostra = x => x.toLocaleString(loc(), { minimumFractionDigits: k.tipo === 'dinheiro' ? 2 : 0, maximumFractionDigits: casas, useGrouping: false });
     const i = h('input', { type: 'text', inputmode: 'decimal', id: cid, autocomplete: 'off', 'aria-describedby': k.nota ? `${cid}-n` : null, oninput: () => { const x = lerNumero(i.value); if (Number.isFinite(x)) muda(k, Math.min(k.max ?? 1e6, Math.max(k.min ?? 0, x)), true); }, onblur: () => { i.value = mostra(v[k.id]); } });
+    if (k.min != null && k.min === k.max) { const f = h('b', { class: 'bn-fixo' }); entradas[k.id] = { i: f, por: x => { f.textContent = `R$ ${mostra(x)}`; } }; return h('div', { class: 'bn-campo' }, h('span', {}, tx(k.rot)), f); }
     const passo = d => () => { const x = arred(Math.min(k.max ?? 1e6, Math.max(k.min ?? 0, v[k.id] + d * k.passo)), 4); i.value = mostra(x); muda(k, x); };
     const menos = h('button', { type: 'button', class: 'bn-mm', 'aria-label': `${L('Menos', 'Less')}: ${tx(k.rot)}`, onclick: passo(-1) }, '−'), mais = h('button', { type: 'button', class: 'bn-mm', 'aria-label': `${L('Mais', 'More')}: ${tx(k.rot)}`, onclick: passo(1) }, '+');
     entradas[k.id] = { i, extra: [menos, mais], por: x => { i.value = mostra(x); } };

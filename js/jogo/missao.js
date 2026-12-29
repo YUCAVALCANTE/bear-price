@@ -36,7 +36,7 @@ export function telaMissao(C, raiz, id) {
   const largo = () => matchMedia('(min-width: 1021px)').matches;
   ev('licao_inicio', { licao: id });
 
-  const kicker = extra => h('p', { class: 'kicker' }, `${av ? t('porao') : `${t('mundo', { n: nn })} · ${nomeMundo(mundo.numero)}`} · ${extra || tx(mi.titulo)}${mi.desafio ? ` · ${av ? t('projetoAv') : t('desafioAto')}` : ''}`);
+  const kicker = extra => h('p', { class: 'kicker' }, `${av ? t('porao') : `${t('mundo', { n: nn })} · ${nomeMundo(mundo.numero)}`} · ${extra || tx(mi.titulo)}${mi.desafio && !av ? ` · ${t('desafioAto')}` : ''}`);
   const cena = ponto => (av ? h('img', { class: 'canto objeto-av', src: `img/porao/${id}.webp`, alt: '', width: 300, height: 300 }) : canto(mundo.numero, ponto));
   const botao = (rot, cls, fn) => h('button', { type: 'button', class: `btn ${cls}`, onclick: fn }, rot);
   const focarTitulo = () => { F.corpo.querySelector('h1')?.focus({ preventScroll: true }); scrollTo({ top: 0 }); };

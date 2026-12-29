@@ -6,7 +6,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 C = json.loads((RAIZ / "conteudo/jogo.json").read_text(encoding="utf-8"))
 S = json.loads((RAIZ / "conteudo/site.json").read_text(encoding="utf-8"))["mundos"]
-V = 4  # versão do CSS: suba ao mudar css/
+V = 5  # versão do CSS: suba ao mudar css/
 URL = "https://yucavalcante.com/bear-price/"
 HORAS = 15
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; "
@@ -175,7 +175,7 @@ saida["ementa/index.html"] = cabeca("../", "ementa/", "Ementa do curso de precif
 </section>
 <section class="porao-em" id="porao" aria-labelledby="porao-t"><div class="papel porao-tx">
   <p class="kicker">{vai("Nível avançado, opcional", "Advanced level, optional")}</p><h2 id="porao-t">{vai("O Porão", "The Cellar")}</h2>
-  {duas("p", "Embaixo da casa ficam as contas que o Gabriel guardou para depois. São **13 missões e um projeto avançado**, com dez bancadas novas. Cada uma abre quando você termina o mundo ligado a ela, na ordem que quiser.", "Under the house are the sums Gabriel put away for later. There are **13 missions and an advanced project**, with ten new benches. Each one opens when you finish the world it's linked to, in any order.")}
+  {duas("p", "Embaixo da casa ficam as contas difíceis que o avô do Gabriel guardava. São **13 missões e um projeto avançado**, com dez bancadas novas. Cada uma abre quando você termina o mundo ligado a ela, na ordem que quiser.", "Under the house are the hard sums Gabriel's grandfather kept. There are **13 missions and an advanced project**, with ten new benches. Each one opens when you finish the world it's linked to, in any order.")}
   {duas("p", "O Porão tem contagem e selo próprios. O certificado e as 15 horas do curso não dependem dele.", "The Cellar has its own count and badge. The certificate and the 15 course hours don't depend on it.")}</div>
   {img("../", "porao/cena.webp", 1040, 460, "porao-cena", "")}
   <ol class="porao-lista papel">{porao}</ol>

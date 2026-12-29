@@ -134,10 +134,10 @@ export const MODELOS = {
   },
   // preço por quantidade. faixas = [{id, de, ate}]; modo "tudo" (todas as unidades no preço da faixa) ou "parte" (cada unidade paga o preço da sua faixa)
   degraus(c, v) {
-    const o = { ...v, inversoes: 0, menorSobra: Infinity }, pr = f => v[`p_${f.id}`] ?? f.preco;
+    const o = { ...v, inversoes: 0, sobe: 0, menorSobra: Infinity }, pr = f => v[`p_${f.id}`] ?? f.preco;
     o.linhas = c.faixas.map((f, k) => {
       const p = pr(f), s = sobra(p, c.custo, c.imposto), a = c.faixas[k - 1]; o.menorSobra = Math.min(o.menorSobra, s);
-      const inverte = c.modo !== 'parte' && !!a && f.de * p < a.ate * pr(a) - 1e-9; if (inverte) o.inversoes++;
+      const inverte = c.modo !== 'parte' && !!a && f.de * p < a.ate * pr(a) - 1e-9; if (inverte) o.inversoes++; if (a && p > pr(a)) o.sobe++;
       return { ...f, p, s, inverte, antes: a ? a.ate * pr(a) : 0, primeiro: f.de * p };
     });
     const ult = o.linhas[o.linhas.length - 1]; o.desconto = (1 - ult.p / o.linhas[0].p) * 100;

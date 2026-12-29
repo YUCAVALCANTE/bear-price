@@ -30,10 +30,14 @@ def pinta(o, cs, dentro=None):
         if c[1] == 'PAO': o.pao(c[0], c[2])
         else: o.g(c[0], c[1], c[2], max(5, min(24, c[2] * 1.3)), .6, .8 if c[2] > 6 else 0, 5, dentro=dentro)
 
+def assenta(f):
+    # todos com o pé na mesma altura, para apoiar na prateleira
+    i = Image.open(f).convert('RGBA'); b = i.split()[3].point(lambda a: 255 * (a > 200)).getbbox()[3]; n = Image.new('RGBA', i.size); n.paste(i, (0, 284 - b)); n.save(f, quality=90, method=6)
+
 def objetos():
     for k, (n, f) in enumerate(OBJ.items()):
         o = Bisc(330, 330, 1, 20 + k, ox=15, oy=8); cs = f()
-        o.massa(''.join(c[0] for c in cs), 13, 24, 15, 1.4, fecha=40, assado=.85); pinta(o, cs); o.assa(f'{D}/porao/{n}.webp', larg=300)
+        o.massa(''.join(c[0] for c in cs), 13, 24, 15, 1.4, fecha=40, assado=.85); pinta(o, cs); o.assa(f'{D}/porao/{n}.webp', larg=300); assenta(f'{D}/porao/{n}.webp')
 
 def cena():
     # o arco de tijolo com a escada, a lanterna, o barril e os sacos; o caderno velho fica na mesa

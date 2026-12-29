@@ -205,7 +205,7 @@ rota.vezes = 0;
 async function baixar() {
   while (!C) {
     try {
-      const r = await fetch('conteudo/jogo.json?v=2');
+      const r = await fetch('conteudo/jogo.json?v=3');
       if (!r.ok) throw new Error(String(r.status));
       C = await r.json();
     } catch {
