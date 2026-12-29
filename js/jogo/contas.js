@@ -97,6 +97,88 @@ export const MODELOS = {
     });
     return o;
   },
+  // ---------- bancadas do porão (nível avançado) ----------
+  // custo de servir: cada atividade se reparte por uma causa (d_<id> = entregas | pedidos | vendas); com `unit`, o custo por vez já é conhecido
+  servir(c, v) {
+    const o = { ...v, certas: 0, pior: Infinity }, dado = (k, d) => v[`${d}_${k.id}`] ?? k[d];
+    const taxas = c.atividades.map(a => { const d = v[`d_${a.id}`] || a.causa; if (d === a.certo) o.certas++; return { ...a, d, un: a.unit ?? a.total / c.clientes.reduce((s, k) => s + dado(k, d), 0) }; });
+    o.linhas = c.clientes.map(k => {
+      const custo = taxas.reduce((s, a) => s + a.un * dado(k, a.d), 0), cobra = (v[`taxa_${k.id}`] || 0) * (1 - porCento(c.imposto)) * dado(k, 'entregas'), r = k.vendas - custo + cobra;
+      o[`r_${k.id}`] = r; o.pior = Math.min(o.pior, r); return { ...k, custo, cobra, r };
+    });
+    o.taxas = taxas; return o;
+  },
+  // assar sem saber a procura: dias = [{q, n}] já vividos; o que sobra vale `resgate` (0 = lixo)
+  acaso(c, v) {
+    const o = { ...v }, N = c.dias.reduce((s, d) => s + d.n, 0), liq = 1 - porCento(c.imposto), sal = (v.resgate ?? c.resgate ?? 0) * liq, f = v.f;
+    o.ganha = c.preco * liq - c.custo; o.perde = c.custo - sal; o.razao = o.ganha / (o.ganha + o.perde) * 100;
+    o.vende = c.dias.reduce((s, d) => s + d.n * Math.min(f, d.q), 0) / N; o.esperado = o.vende * c.preco * liq + (f - o.vende) * sal - f * c.custo;
+    o.falta = c.dias.filter(d => d.q > f).reduce((s, d) => s + d.n, 0) / N * 100; return o;
+  },
+  // dinheiro que chega depois: parcelas iguais nos meses de `vence`, trazidas para hoje a `juro` por mês
+  prazo(c, v) {
+    const o = { ...v }, i = porCento(v.juro ?? c.juro), n = c.vence.length;
+    o.linhas = c.vence.map(m => ({ m, valor: v.preco / n, hoje: v.preco / n / (1 + i) ** m })); o.vp = o.linhas.reduce((s, l) => s + l.hoje, 0);
+    o.espera = v.preco - o.vp; o.esperaPct = o.espera / v.preco * 100; return o;
+  },
+  // da etiqueta ao bolso: cupom sobre a etiqueta; taxas sobre o que o cliente paga; o resto em reais
+  cascata(c, v) {
+    const o = { ...v }, val = k => v[k] ?? c[k] ?? 0; o.preco = val('preco'); o.vCupom = o.preco * porCento(val('cupom')); o.pago = o.preco - o.vCupom;
+    o.vTaxas = o.pago * porCento(c.taxas); o.bolso = o.pago - o.vTaxas - val('frete') - val('trocas'); o.vaza = (o.preco - o.bolso) / o.preco * 100; o.vFrete = val('frete'); o.vTrocas = val('trocas');
+    o.sobra = o.bolso - c.custo; return o;
+  },
+  // pedido fora da rotina: só entra o que existe por causa dele (i_<id>), inclusive o que se deixa de ganhar
+  pedido(c, v) {
+    const o = { ...v, custoPedido: 0 }; for (const it of c.itens) if (v[`i_${it.id}`]) o.custoPedido += it.valor;
+    const liq = 1 - porCento(c.imposto); o.piso = o.custoPedido / liq / c.qtd; o.entra = v.preco * c.qtd * liq; o.folga = o.entra - o.custoPedido; return o;
+  },
+  // preço por quantidade. faixas = [{id, de, ate}]; modo "tudo" (todas as unidades no preço da faixa) ou "parte" (cada unidade paga o preço da sua faixa)
+  degraus(c, v) {
+    const o = { ...v, inversoes: 0, sobe: 0, menorSobra: Infinity }, pr = f => v[`p_${f.id}`] ?? f.preco;
+    o.linhas = c.faixas.map((f, k) => {
+      const p = pr(f), s = sobra(p, c.custo, c.imposto), a = c.faixas[k - 1]; o.menorSobra = Math.min(o.menorSobra, s);
+      const inverte = c.modo !== 'parte' && !!a && f.de * p < a.ate * pr(a) - 1e-9; if (inverte) o.inversoes++; if (a && p > pr(a)) o.sobe++;
+      return { ...f, p, s, inverte, antes: a ? a.ate * pr(a) : 0, primeiro: f.de * p };
+    });
+    const ult = o.linhas[o.linhas.length - 1]; o.desconto = (1 - ult.p / o.linhas[0].p) * 100;
+    if (c.pedido) { o.total = c.modo === 'parte' ? o.linhas.reduce((t, l) => t + Math.max(0, Math.min(c.pedido, l.ate ?? Infinity) - l.de + 1) * l.p, 0) : c.pedido * o.linhas.filter(l => c.pedido >= l.de).pop().p; o.medio = o.total / c.pedido; }
+    return o;
+  },
+  // mudar o preço: quanto dá para perder (ou é preciso ganhar) em vendas para o mês deixar o mesmo
+  troca(c, v) {
+    const o = { ...v }; o.antes = sobra(c.base.preco, c.custo, c.imposto); o.total0 = o.antes * c.base.qtd; o.sobra = sobra(v.preco, c.custo, c.imposto);
+    o.precisa = o.sobra > 0 ? Math.ceil(+((o.total0 + (v.campanha ?? c.campanha ?? 0)) / o.sobra).toFixed(6)) : Infinity; o.muda = (o.precisa / c.base.qtd - 1) * 100; o.limite = -o.muda; return o;
+  },
+  // procura em linha reta entre os preços já vistos: a cada R$ 1,00 a mais, `queda` clientes a menos
+  curva(c, v) {
+    const o = { ...v }; o.q = Math.max(0, Math.min(c.capacidade ?? Infinity, c.base.qtd - c.queda * (v.preco - c.base.preco)));
+    o.sobra = sobra(v.preco, c.custo, c.imposto); o.receita = v.preco * o.q; o.total = o.sobra * o.q; o.elast = o.q > 0 ? c.queda * v.preco / o.q : Infinity; return o;
+  },
+  // teste de preço: i_<id> = a semana entra na comparação?
+  teste(c, v) {
+    const o = { ...v, estranhas: 0, boas: 0 }, g = { a: [], b: [] };
+    for (const s of c.semanas) if (v[`i_${s.id}`]) { g[s.g].push(s.q); if (s.estranha) o.estranhas++; else o.boas++; }
+    for (const k of ['a', 'b']) { o[`n_${k}`] = g[k].length; o[`m_${k}`] = g[k].length ? g[k].reduce((x, y) => x + y, 0) / g[k].length : NaN; o[`r_${k}`] = o[`m_${k}`] * sobra(c.precos[k], c.custo, c.imposto); }
+    o.dif = o.r_b - o.r_a; o.vendas = (o.m_b / o.m_a - 1) * 100; return o;
+  },
+  // quem compra o quê: cada tipo de cliente leva a oferta que mais vale a pena para ele (valor − preço), ou nada. `soma` = comprar separado
+  clientes(c, v) {
+    const o = { ...v, total: 0, nada: 0 }, preco = f => (f.soma ? f.soma.reduce((s, i) => s + v[`p_${i}`], 0) : v[`p_${f.id}`]);
+    for (const f of c.ofertas) o[`q_${f.id}`] = 0;
+    o.linhas = c.tipos.map(t => {
+      let m = null;
+      for (const f of c.ofertas) {
+        const val = t.valor[f.id] ?? (f.soma ? f.soma.reduce((s, i) => s + (t.valor[i] ?? 0), 0) : null); if (val == null) continue;
+        // comprando separado, cada item precisa valer a pena sozinho
+        if (f.soma && f.soma.some(i => (t.valor[i] ?? 0) < v[`p_${i}`] - 1e-9)) continue;
+        const g = val - preco(f), s = sobra(preco(f), f.custo, c.imposto); if (g < -1e-9) continue;
+        if (!m || g > m.g + 1e-9 || (g > m.g - 1e-9 && s > m.s)) m = { f, g, s };
+      }
+      if (m) { o[`q_${m.f.id}`] += t.n; o.total += t.n * m.s; } else o.nada += t.n;
+      return { ...t, leva: m?.f || null, folga: m?.g ?? 0 };
+    });
+    o.compram = c.tipos.reduce((s, t) => s + t.n, 0) - o.nada; return o;
+  },
 };
 const EPS = 1e-6;
 // meta = [saída, operador, valor]; dinheiro comparado em centavos, para 3,5999 valer 3,60

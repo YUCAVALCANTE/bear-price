@@ -9,7 +9,7 @@ import { lembrete } from './bancada.js';
 import { guia } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
-import { dominio, liberada } from './progresso.js';
+import { dominio, liberada, feita, daMissao } from './progresso.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
 const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
@@ -21,21 +21,23 @@ const FALAS_OK = [
 const falaDeImposto = o => /imposto|Simples Nacional/i.test(JSON.stringify(o));
 
 export function telaMissao(C, raiz, id) {
-  const mi = C.missoes[id];
-  if (!mi || !liberada(C, id)) { location.hash = '#/'; return; }
-  const mundo = C.mundos[mi.mundo - 1], nn = String(mundo.numero).padStart(2, '0');
+  const mi = daMissao(C, id), av = E.ehAvancada(id);
+  if (!mi || !liberada(C, id)) { location.hash = av && mi ? '#/porao' : '#/'; return; }
+  // no Porão, a missão usa as mesmas telas; mudam o cenário, o caminho de volta e a lista de onde sai a próxima
+  const mundo = av ? { numero: 99, missoes: C.avancado.ordem } : C.mundos[mi.mundo - 1], nn = String(mundo.numero).padStart(2, '0');
   const reg = E.missao(id);
   const passos = ['abertura', ...mi.etapas.map((_, i) => i), 'transf', 'regra'], total = passos.length;
   let passo = Math.min(reg.passo || 0, total - 1), xpGanho = 0;
   const retomou = passo > 0, ganhasAntes = idsGanhas(C, E.estado());
-  const F = abrirFoco(raiz, { fechar: `#/mundo/${mundo.numero}` });
+  const F = abrirFoco(raiz, { fechar: av ? '#/porao' : `#/mundo/${mundo.numero}` });
   const G = guia(limpar, rico), dizer = G.dizer, reagir = G.reagir;
   const palavras = mi.termos?.length ? h('details', { class: 'palavras' }, h('summary', {}, t('termos')), h('dl', {}, mi.termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null;
   F.lado.append(G.el, palavras || '');
   const largo = () => matchMedia('(min-width: 1021px)').matches;
   ev('licao_inicio', { licao: id });
 
-  const kicker = extra => h('p', { class: 'kicker' }, `${t('mundo', { n: nn })} · ${nomeMundo(mundo.numero)} · ${extra || tx(mi.titulo)}${mi.desafio ? ` · ${t('desafioAto')}` : ''}`);
+  const kicker = extra => h('p', { class: 'kicker' }, `${av ? t('porao') : `${t('mundo', { n: nn })} · ${nomeMundo(mundo.numero)}`} · ${extra || tx(mi.titulo)}${mi.desafio && !av ? ` · ${t('desafioAto')}` : ''}`);
+  const cena = ponto => (av ? h('img', { class: 'canto objeto-av', src: `img/porao/${id}.webp`, alt: '', width: 300, height: 300 }) : canto(mundo.numero, ponto));
   const botao = (rot, cls, fn) => h('button', { type: 'button', class: `btn ${cls}`, onclick: fn }, rot);
   const focarTitulo = () => { F.corpo.querySelector('h1')?.focus({ preventScroll: true }); scrollTo({ top: 0 }); };
   const mostrar = el => el.scrollIntoView({ block: 'nearest', behavior: document.documentElement.classList.contains('sem-movimento') ? 'auto' : 'smooth' });
@@ -50,7 +52,7 @@ export function telaMissao(C, raiz, id) {
   }
 
   function abertura() {
-    limpar(F.corpo).append(h('div', { class: 'cena-topo' }, canto(mundo.numero)), kicker(L(`missão ${mundo.missoes.indexOf(id) + 1}`, `mission ${mundo.missoes.indexOf(id) + 1}`)), h('h1', { tabindex: '-1' }, tx(mi.titulo)),
+    limpar(F.corpo).append(h('div', { class: `cena-topo${av ? ' no-porao' : ''}` }, cena()), kicker(L(`missão ${mundo.missoes.indexOf(id) + 1}`, `mission ${mundo.missoes.indexOf(id) + 1}`)), h('h1', { tabindex: '-1' }, tx(mi.titulo)),
       fala(mi.quem, rico(mi.abertura)), mi.aparte ? fala(mi.aparte.quem, rico(mi.aparte.texto)) : null,
       h('section', { class: 'ideia' }, h('h2', {}, t('ideia')), ricoBlocos(mi.ideia)), mundo.numero >= 4 && falaDeImposto([mi.abertura, mi.ideia]) ? lembrete() : null);
     dizer(retomou ? t('retomando') : L('Leia o caso com calma. Quando quiser, comece.', 'Read the case at your own pace. Start when you like.'));
@@ -124,25 +126,26 @@ export function telaMissao(C, raiz, id) {
   }
 
   function concluir() {
-    const primeira = !E.estado().missoes[id]?.concluida;
+    const primeira = !E.registro(id)?.concluida;
     E.concluirMissao(id); F.pedirConfirmacao(false);
     if (primeira) { xpGanho += XP_MISSAO; E.ganharXp(XP_MISSAO); }
     ev('licao_fim', { licao: id });
     F.progresso(1, { atual: total, total, fim: true }); som.fim();
     const d = dominio(C, id), novas = novasDesde(C, E.estado(), ganhasAntes);
-    const prox = C.ordem[C.ordem.indexOf(id) + 1], feitas = mundo.missoes.filter(m => E.estado().missoes[m]?.concluida).length;
+    const fila = av ? [...mundo.missoes.slice(mundo.missoes.indexOf(id) + 1), ...mundo.missoes].filter(m => !feita(m) && liberada(C, m)) : null;
+    const prox = av ? fila[0] : C.ordem[C.ordem.indexOf(id) + 1], feitas = mundo.missoes.filter(feita).length;
     const pronto = feitas === mundo.missoes.length, falta = mundo.missoes.length - feitas;
     const quem = mi.quem === 'gabriel' ? ['tito', 'rosario', 'alba', 'anselmo'][mundo.numero % 4] : mi.quem;
     limpar(F.corpo).append(h('div', { class: 'fim' },
-      h('figure', { class: 'fim-cena', 'aria-hidden': 'true' }, canto(mundo.numero, pronto ? 'pronto' : 'contorno'), bicho(quem, 'fim-bicho'), h('span', { class: 'confeitos' }, Array.from({ length: 16 }, () => h('i')))),
-      kicker(), h('h1', { tabindex: '-1' }, pronto ? L(`${nomeMundo(mundo.numero)} saiu do forno!`, `${nomeMundo(mundo.numero)} is out of the oven!`) : t('fimTitulo')),
+      h('figure', { class: `fim-cena${av ? ' no-porao' : ''}`, 'aria-hidden': 'true' }, cena(pronto ? 'pronto' : 'contorno'), bicho(quem, 'fim-bicho'), h('span', { class: 'confeitos' }, Array.from({ length: 16 }, () => h('i')))),
+      kicker(), h('h1', { tabindex: '-1' }, av ? (pronto ? L('O Porão inteiro é seu!', 'The whole Cellar is yours!') : t('fimTitulo')) : pronto ? L(`${nomeMundo(mundo.numero)} saiu do forno!`, `${nomeMundo(mundo.numero)} is out of the oven!`) : t('fimTitulo')),
       h('p', { class: 'fim-xp' }, xpGanho ? t('fimXp', { n: xpGanho }) : L('Sem XP novo: esta você já tinha feito.', 'No new XP: you had done this one before.')), avisoNovas(novas),
-      h('p', {}, pronto ? L('As três missões estão feitas e o canto ganhou glacê.', 'All three missions are done and the corner got its icing.') : L(`${falta === 1 ? 'Falta uma missão' : `Faltam ${falta} missões`} para este canto ganhar glacê.`, `${falta} more mission${falta > 1 ? 's' : ''} until this corner gets its icing.`)),
+      h('p', {}, av ? L(`${feitas} de ${mundo.missoes.length} missões do Porão feitas.`, `${feitas} of ${mundo.missoes.length} Cellar missions done.`) : pronto ? L('As três missões estão feitas e o canto ganhou glacê.', 'All three missions are done and the corner got its icing.') : L(`${falta === 1 ? 'Falta uma missão' : `Faltam ${falta} missões`} para este canto ganhar glacê.`, `${falta} more mission${falta > 1 ? 's' : ''} until this corner gets its icing.`)),
       h('div', { class: `marca-missao d${d}` }, h('b', {}, t('fimNivel', { n: t(`nivel${d}`) })), h('p', {}, t(`nivelExp${d}`)))));
     if (palavras) palavras.open = false;
-    dizer(prox ? L(`A próxima: “${tx(C.missoes[prox].titulo)}”`, `Up next: “${tx(C.missoes[prox].titulo)}”`) : L('A padaria inteira está de glacê. Agora falta a tabela!', 'The whole bakery is iced. Now for the price list!')); reagir('feliz');
-    limpar(F.botoes).append(botao(t('paraEstante'), 'creme', () => { location.hash = '#/'; }),
-      prox ? botao(t('proxima'), 'morango', () => { location.hash = `#/missao/${prox}`; }) : C.projeto ? botao(t('projeto'), 'morango', () => { location.hash = '#/projeto'; }) : null);
+    dizer(prox ? L(`A próxima: “${tx(daMissao(C, prox).titulo)}”`, `Up next: “${tx(daMissao(C, prox).titulo)}”`) : av ? L('Meu avô ia gostar de ver este caderno cheio.', 'My grandfather would have loved to see this notebook full.') : L('A padaria inteira está de glacê. Agora falta a tabela!', 'The whole bakery is iced. Now for the price list!')); reagir('feliz');
+    limpar(F.botoes).append(botao(av ? t('voltarPorao') : t('paraEstante'), 'creme', () => { location.hash = av ? '#/porao' : '#/'; }),
+      prox ? botao(t('proxima'), 'morango', () => { location.hash = `#/missao/${prox}`; }) : C.projeto && !av ? botao(t('projeto'), 'morango', () => { location.hash = '#/projeto'; }) : null);
     focarTitulo(); anunciar(`${t('fimTitulo')}. ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);
   }
   ir(passo);

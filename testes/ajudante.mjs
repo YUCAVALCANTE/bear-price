@@ -49,9 +49,9 @@ export const botao = (p, nome) => p.locator('.piso-botoes .btn', { hasText: nome
 
 // Joga uma missão inteira; devolve a página na tela de fim
 export async function jogarMissao(p, base, id, { aoExercicio } = {}) {
-  const mi = C.missoes[id];
+  const mi = C.missoes[id] || C.avancado.missoes[id];
   // começa do início da missão (sem retomar de onde parou) e recarrega a página
-  await p.evaluate(([m, k]) => { try { const e = JSON.parse(localStorage.getItem(k)); if (e?.missoes?.[m]) { e.missoes[m].passo = 0; localStorage.setItem(k, JSON.stringify(e)); } } catch { /* nada */ } }, [id, CHAVE]).catch(() => {});
+  await p.evaluate(([m, k]) => { try { const e = JSON.parse(localStorage.getItem(k)); const r = e?.missoes?.[m] || e?.avancado?.[m]; if (r) { r.passo = 0; localStorage.setItem(k, JSON.stringify(e)); } } catch { /* nada */ } }, [id, CHAVE]).catch(() => {});
   await p.goto(`${base}?m=${id}#/missao/${id}`);
   await botao(p, 'Começar a missão').click();
   for (const [k, ex] of [...mi.etapas, mi.transf].entries()) {

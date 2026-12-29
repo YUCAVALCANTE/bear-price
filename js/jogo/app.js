@@ -1,5 +1,5 @@
 // Bear.price: abertura do jogo, rotas e telas (a casa de biscoito, um canto por mundo, caderno, selos).
-// Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado  #/cozinha  #/urso  #/imposto
+// Rotas: #/  #/porao  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado  #/cozinha  #/urso  #/imposto
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
 import { h, rico, fala, anunciar, limpar, rodape, canto, bicho } from './ui.js';
 import * as E from './estado.js';
@@ -13,7 +13,7 @@ import { telaCertificado } from './certificado.js';
 import { telaCozinha, telaUrso, telaImposto } from './paginas.js';
 import { calcularConquistas, selo } from './conquistas.js';
 import { fecharFoco } from './foco.js';
-import { situacao, mundoLiberado, feitasNoMundo, proximaMissao, totalFeitas, dominio } from './progresso.js';
+import { situacao, mundoLiberado, feitasNoMundo, proximaMissao, totalFeitas, dominio, liberada, avancadasFeitas, daMissao, feita } from './progresso.js';
 import { iniciarMetricas } from './metricas.js';
 import { iniciarConta, botaoConta } from './conta.js';
 
@@ -103,7 +103,30 @@ function casa() {
     })));
   return h('section', { class: 'mapa', 'aria-labelledby': 'mapa-t' }, h('div', { class: 'faixa-tit' }, h('h2', { id: 'mapa-t' }, t('estante')), h('p', {}, t('estanteTx'))),
     h('div', { class: 'casa' }, h('img', { class: 'telhado', src: 'img/telhado.webp', alt: '', width: 1640, height: 430 }), h('div', { class: 'paredes' }, h('ol', { class: 'andares' }, [1, 2, 3].map(andar)),
-      h('a', { class: `porta${tudo ? ' aberta' : ''}`, href: '#/projeto' }, h('b', {}, `${t('projeto')}: ${tx(C.projeto.titulo)}`), h('span', {}, E.estado().missoes[C.projeto.id]?.concluida ? t('concluida') : tudo ? t('comecarMissao') : L(`Abre com as ${C.ordem.length} missões prontas`, `Opens with all ${C.ordem.length} missions done`))))));
+      h('a', { class: `porta${tudo ? ' aberta' : ''}`, href: '#/projeto' }, h('b', {}, `${t('projeto')}: ${tx(C.projeto.titulo)}`), h('span', {}, E.estado().missoes[C.projeto.id]?.concluida ? t('concluida') : tudo ? t('comecarMissao') : L(`Abre com as ${C.ordem.length} missões prontas`, `Opens with all ${C.ordem.length} missions done`))))), alcapao());
+}
+
+// a entrada do Porão fica no chão da casa, sempre à vista: aberta, conta as feitas; fechada, diz o que falta
+function alcapao() {
+  const abertas = C.avancado.ordem.filter(id => liberada(C, id)).length, f = avancadasFeitas(C), n = C.avancado.ordem.length;
+  return h('a', { class: `alcapao${abertas ? ' aberto' : ''}`, href: '#/porao' }, h('img', { src: 'img/porao/alcapao.webp', alt: '', width: 760, height: 250, loading: 'lazy' }),
+    h('span', { class: 'alc-tx' }, h('b', {}, `${t('porao')} · ${t('avancado')}`), h('span', {}, abertas ? L(`${f} de ${n} missões feitas, ${abertas} ${abertas > 1 ? 'abertas' : 'aberta'}`, `${f} of ${n} missions done, ${abertas} open`) : L('Espie. A primeira abre com o mundo 03 pronto', 'Take a peek. The first opens when world 03 is done'))));
+}
+
+// ---------- o Porão: um objeto na prateleira para cada missão avançada ----------
+function telaPorao() {
+  const A = C.avancado, f = avancadasFeitas(C), n = A.ordem.length;
+  limpar(raiz).append(h('div', { class: 'porao' }, h('div', { class: 'porao-in' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')),
+    h('header', { class: 'porao-topo' }, h('img', { class: 'porao-cena', src: 'img/porao/cena.webp', alt: '', width: 1040, height: 460 }),
+      h('div', { class: 'papel' }, h('p', { class: 'kicker' }, t('avancado')), h('h1', { tabindex: '-1' }, t('porao')),
+        h('p', { class: 'lead' }, L('Aqui embaixo o avô do Gabriel guardava as contas difíceis. São 13 casos de quem vive de pôr preço e um projeto, com menos ajuda.', 'Down here Gabriel\'s grandfather kept the hard sums. There are 13 cases from people who price for a living, plus a project, with less help.')),
+        h('p', { class: 'small' }, L('Cada objeto abre quando o mundo dele fica pronto, e a ordem é sua. Vale XP e um selo próprio. Não muda o seu certificado.', 'Each object opens when its world is done, and the order is up to you. It earns XP and its own badge. It doesn\'t change your certificate.')),
+        h('p', { class: 'porao-conta' }, h('b', {}, L(`${f} de ${n} feitas`, `${f} of ${n} done`))))),
+    h('ol', { class: 'prateleiras' }, A.ordem.map((id, i) => { const mi = A.missoes[id], sit = situacao(C, id), d = dominio(C, id), m = String(mi.mundo).padStart(2, '0');
+      const corpo = [h('img', { src: `img/porao/${id}.webp`, alt: '', width: 300, height: 300, loading: 'lazy' }), h('i', { class: 'av-tabua' }), h('span', { class: 'av-placa' }, h('b', {}, h('span', { class: 'av-n' }, String(i + 1)), ' ', tx(mi.titulo)),
+        h('small', {}, sit === 'travada' ? L(`Abre com o mundo ${m} · ${nomeMundo(mi.mundo)}`, `Opens with world ${m} · ${nomeMundo(mi.mundo)}`) : `${t(sit)}${d ? ` · ${t(`nivel${d}`)}` : ''}`))];
+      return h('li', { class: `av ${sit}` }, sit === 'travada' ? h('div', { class: 'av-in' }, corpo) : h('a', { class: 'av-in', href: `#/missao/${id}` }, corpo)); }))), rodape()));
+  raiz.querySelector('h1').focus();
 }
 
 function placar() {
@@ -140,9 +163,9 @@ function telaMundo(n) {
 
 // ---------- caderno de receitas: as regras das missões concluídas e as palavras de cada mundo ----------
 function telaDiario() {
-  const feita = id => E.estado().missoes[id]?.concluida, mundos = C.mundos.filter(m => m.missoes.some(feita));
+  const mundos = C.mundos.filter(m => m.missoes.some(feita));
   limpar(raiz).append(h('div', { class: 'pagina' }, h('a', { class: 'voltar', href: '#/' }, '‹ ', t('voltarEstante')), h('article', { class: 'papel' }, h('h1', { tabindex: '-1' }, t('diario')),
-    mundos.length ? mundos.map(m => h('section', { class: 'receita-mundo' }, h('h2', {}, canto(m.numero, 'pronto', 'canto-mini'), `${String(m.numero).padStart(2, '0')} · ${nomeMundo(m.numero)}`), h('ul', {}, m.missoes.filter(feita).map(id => h('li', {}, h('b', {}, tx(C.missoes[id].titulo)), rico(C.missoes[id].regra), h('details', {}, h('summary', {}, t('termos')), h('dl', {}, C.missoes[id].termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))))))))
+    mundos.length || avancadasFeitas(C) ? [...mundos, ...(avancadasFeitas(C) ? [{ av: true, missoes: C.avancado.ordem }] : [])].map(m => h('section', { class: 'receita-mundo' }, h('h2', {}, m.av ? h('img', { class: 'canto canto-mini', src: 'img/porao/av-01.webp', alt: '', width: 300, height: 300 }) : canto(m.numero, 'pronto', 'canto-mini'), m.av ? `${t('porao')} · ${t('avancado')}` : `${String(m.numero).padStart(2, '0')} · ${nomeMundo(m.numero)}`), h('ul', {}, m.missoes.filter(feita).map(id => h('li', {}, h('b', {}, tx(daMissao(C, id).titulo)), rico(daMissao(C, id).regra), h('details', {}, h('summary', {}, t('termos')), h('dl', {}, daMissao(C, id).termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))))))))
       : fala('gabriel', h('p', {}, L('O caderno está em branco e cheira a baunilha. Cada missão concluída deixa aqui a sua regra.', 'The notebook is blank and smells of vanilla. Each mission you complete leaves its rule here.')))), rodape()));
   raiz.querySelector('h1').focus();
 }
@@ -163,6 +186,7 @@ function rota() {
   montarTopo();
   document.title = t('titulo');
   if (tela === 'missao') telaMissao(C, raiz, arg);
+  else if (tela === 'porao') telaPorao();
   else if (tela === 'mundo') telaMundo(+arg);
   else if (tela === 'revisao') telaRevisao(C, raiz);
   else if (tela === 'diagnostico') telaDiagnostico(C, raiz, arg ? +arg : null);
@@ -181,7 +205,7 @@ rota.vezes = 0;
 async function baixar() {
   while (!C) {
     try {
-      const r = await fetch('conteudo/jogo.json?v=1');
+      const r = await fetch('conteudo/jogo.json?v=3');
       if (!r.ok) throw new Error(String(r.status));
       C = await r.json();
     } catch {
