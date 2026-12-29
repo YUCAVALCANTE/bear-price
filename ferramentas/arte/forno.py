@@ -76,6 +76,9 @@ class Bisc(Obra):
             so = cv2.GaussianBlur(cv2.warpAffine(s.sil, M, (s.w, s.h)), (0, 0), 7 * s.e) * .42
             tot = a + so * (1 - a); img = img * (a / np.maximum(tot, 1e-3))[..., None] + np.array([40, 24, 14]) * (1 - a / np.maximum(tot, 1e-3))[..., None]; a = tot
         im = Image.fromarray(np.dstack([img, a * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+        if getattr(s, 'recorte', None) is not None:   # camada que se move: só o glacê dela, com a sombra curta que faz na massa
+            g = s.recorte; M = np.float32([[1, 0, 5 * s.e], [0, 1, 8 * s.e]]); so = cv2.GaussianBlur(cv2.warpAffine(g, M, (s.w, s.h)), (0, 0), 6 * s.e) * .5 * s.sil; t = g + so * (1 - g); k = (g / np.maximum(t, 1e-3))[..., None]
+            caixa = im.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox(); im = Image.fromarray(np.dstack([np.asarray(im)[..., :3] * k + np.array([52, 26, 12]) * (1 - k), t * 255]).clip(0, 255).astype(np.uint8), 'RGBA').crop(caixa); corta = False
         if corta: im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 6 else 0).getbbox())
         if larg: im = im.resize((larg, round(im.height * larg / im.width)), Image.LANCZOS)
         im.save(saida, **({'quality': q, 'method': 6} if str(saida).endswith('webp') else {})); return im
