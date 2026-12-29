@@ -9,11 +9,13 @@ function pintarProva() {
   prova.querySelector('[data-biscoito]').replaceChildren(biscoito(preco, [{ tipo: 'custo', nome: L('Ingredientes e embalagem', 'Ingredients and packaging'), valor: 6 }, { tipo: 'taxa', nome: L('Imposto', 'Tax'), valor: imposto }, { tipo: 'sobra', nome: L('Sobra para as contas', 'Left for the bills'), valor: sobra }], L('Etiqueta', 'Tag')));
   prova.querySelector('[data-frase]').textContent = sobra < 0 ? L('Quanto mais vende, mais perde.', 'The more it sells, the more it loses.') : sobra < 2.5 ? L('Sobra pouco. Será que dá para pagar as contas do mês?', 'Not much left. Will it pay the monthly bills?') : sobra < 4.5 ? L('Agora sim. No mundo 4 você acha este preço numa conta só.', 'That\'s more like it. In world 4 you find this price in a single sum.') : L('Sobra bastante! E a Rosário, pagaria? O mundo 7 responde.', 'Plenty left! But would Rosário pay it? World 7 answers.');
 }
+const TITULO = document.title;
 function pintar() {
   const l = getLang(); document.documentElement.lang = l === 'en' ? 'en' : 'pt-BR';
   document.querySelectorAll('[data-l]').forEach(el => { el.hidden = el.dataset.l !== l; });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
-  const h = document.querySelector('h1'); if (h) document.title = `${[...h.querySelectorAll(`[data-l=${l}]`)].map(x => x.textContent).join(' ')} · Bear.price`;
+  // em português fica o título completo da página (é o que a busca mostra); em inglês, o do topo da página
+  const h = document.querySelector('h1'); document.title = l === 'pt' || !h ? TITULO : `${[...h.querySelectorAll(`[data-l=${l}]`)].map(x => x.textContent).join(' ')} · Bear.price`;
   pintarProva();
 }
 setLang(idiomaInicial());
