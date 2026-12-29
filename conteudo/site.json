@@ -1,0 +1,147 @@
+{
+ "slug": "bear-price",
+ "nome": "Bear.price",
+ "num": 41,
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "Recipe",
+   "nome_pt": "Receita",
+   "ato": 1,
+   "missao": {
+    "pt": "Descobrir quanto custa de verdade o que sai da cozinha.",
+    "en": "Find out what really leaves the kitchen, and what it costs."
+   },
+   "sabe": {
+    "pt": "Montar a ficha técnica de um produto e achar o custo de **cada unidade**, com embalagem e rendimento.",
+    "en": "Build a product's cost card and find the cost of **each unit**, with packaging and yield."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Bills",
+   "nome_pt": "Contas",
+   "ato": 1,
+   "missao": {
+    "pt": "Separar as contas do mês em duas latas, e o bolso do dono do caixa da padaria.",
+    "en": "Sort the monthly bills into two tins, and the owner's pocket from the bakery's till."
+   },
+   "sabe": {
+    "pt": "Dizer se um custo é **fixo, variável ou misto**, e pôr a retirada do dono no lugar certo.",
+    "en": "Tell whether a cost is **fixed, variable or mixed**, and put the owner's pay in the right place."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Crumbs",
+   "nome_pt": "Migalhas",
+   "ato": 1,
+   "missao": {
+    "pt": "Fazer a conta incluir o pão que sobra e a hora que ninguém cobra.",
+    "en": "Make the sums include the leftover bread and the hour nobody charges for."
+   },
+   "sabe": {
+    "pt": "Calcular o custo por unidade **vendida**, planejar a fornada pelo tipo de dia e cobrar o seu tempo.",
+    "en": "Work out the cost per unit **sold**, plan batches by kind of day and charge for your time."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Slice",
+   "nome_pt": "Fatia",
+   "ato": 2,
+   "missao": {
+    "pt": "Chegar ao preço de trás para a frente, sem confundir margem com markup.",
+    "en": "Reach the price backwards, without mixing up margin and markup."
+   },
+   "sabe": {
+    "pt": "Formar preço pelo **divisor**, achar o chão e arredondar a etiqueta sem perder a sobra.",
+    "en": "Set a price with the **divisor**, find the floor and round the tag without losing what's left."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Fees",
+   "nome_pt": "Taxas",
+   "ato": 2,
+   "missao": {
+    "pt": "Ver para onde vão os pedaços do biscoito que nunca foram seus.",
+    "en": "See where the cookie pieces that were never yours go."
+   },
+   "sabe": {
+    "pt": "Pôr imposto, cartão e aplicativo **dentro** do preço, um canal de cada vez.",
+    "en": "Put tax, card and app fees **inside** the price, one channel at a time."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Batch",
+   "nome_pt": "Fornada",
+   "ato": 2,
+   "missao": {
+    "pt": "Descobrir quantos bolos pagam o mês e se eles cabem no forno.",
+    "en": "Find out how many cakes pay for the month and whether they fit in the oven."
+   },
+   "sabe": {
+    "pt": "Calcular o **ponto de equilíbrio**, comparar com a capacidade e escolher o que assar na hora mais disputada.",
+    "en": "Work out the **break-even point**, compare it with capacity and choose what to bake in the busiest hour."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "Window",
+   "nome_pt": "Vitrine",
+   "ato": 3,
+   "missao": {
+    "pt": "Olhar o preço do vizinho sem copiar e descobrir o que o cliente valoriza.",
+    "en": "Look at the neighbour's price without copying it and learn what customers value."
+   },
+   "sabe": {
+    "pt": "Comparar por peso e valor, testar preço com **hipótese** e dizer não a combinado de preço.",
+    "en": "Compare by weight and value, test prices with a **hypothesis** and say no to price fixing."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "Basket",
+   "nome_pt": "Cesta",
+   "ato": 3,
+   "missao": {
+    "pt": "Testar descontos, combos e brindes antes de pintar o cartaz.",
+    "en": "Try out discounts, combos and freebies before painting the sign."
+   },
+   "sabe": {
+    "pt": "Calcular quantas **vezes mais** um desconto precisa vender e quando um combo ajuda.",
+    "en": "Work out how many **times more** a discount has to sell and when a combo helps."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "Flour",
+   "nome_pt": "Farinha",
+   "ato": 3,
+   "missao": {
+    "pt": "Refazer a conta quando a farinha sobe e contar isso para quem compra.",
+    "en": "Redo the sums when flour goes up, and tell the people who buy."
+   },
+   "sabe": {
+    "pt": "Medir o peso de um aumento em cada produto, **reajustar** e avisar com motivo, data e valor.",
+    "en": "Measure how much an increase weighs on each product, **adjust** and announce with reason, date and amount."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Price List",
+   "nome_pt": "Tabela de preços",
+   "ato": 3,
+   "missao": {
+    "pt": "Escrever a lousa inteira, por canal, e deixá-la pronta para mudar.",
+    "en": "Write the whole board, by channel, and leave it ready to change."
+   },
+   "sabe": {
+    "pt": "Montar uma **tabela completa**, que outra pessoa entende e consegue atualizar.",
+    "en": "Build a **complete price list** that someone else can understand and update."
+   }
+  }
+ ]
+}
