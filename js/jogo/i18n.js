@@ -63,7 +63,7 @@ const T = {
     porao: 'O Porão', avancado: 'Nível avançado', voltarPorao: 'Voltar ao Porão',
     cozinha: 'Cozinha livre', cozinhaTx: 'Monte a tabela dos seus produtos', imposto: 'Impostos e leis', urso: 'O urso de verdade', quemGabriel: 'Gabriel', quemTito: 'Tito', quemAlba: 'Dona Alba', quemRosario: 'Rosário', quemAnselmo: 'Seu Anselmo',
     lembreteImposto: 'a regra do imposto no Brasil está mudando aos poucos. A porcentagem daqui é um exemplo com a regra de hoje; confirme a sua com um contador.',
-    nivelNome1: 'Ajudante de balcão', nivelNome2: 'Mão na massa', nivelNome3: 'Forneiro', nivelNome4: 'Confeiteiro', nivelNome5: 'Mestre do glacê', nivelNome6: 'Mestre padeiro', nivelNome7: 'Dono da lousa',
+    nivelNome1: 'Ajudante de balcão', nivelNome2: 'Mão na massa', nivelNome3: 'Forneiro', nivelNome4: 'Confeiteiro', nivelNome5: 'Mestre do glacê', nivelNome6: 'Mestre padeiro', nivelNome7: 'Dono da lousa', nivelNome8: 'Preço justo', nivelNome9: 'Padaria cheia', nivelNome10: 'Lenda do forno',
   },
   en: {
     tentarDeNovo: 'Try again',
@@ -95,7 +95,7 @@ const T = {
     porao: 'The Cellar', avancado: 'Advanced level', voltarPorao: 'Back to the Cellar',
     cozinha: 'Open kitchen', cozinhaTx: 'Build a list for your own products', imposto: 'Taxes and laws', urso: 'The real bear', quemGabriel: 'Gabriel', quemTito: 'Tito', quemAlba: 'Dona Alba', quemRosario: 'Rosário', quemAnselmo: 'Seu Anselmo',
     lembreteImposto: 'tax rules in Brazil are changing gradually. The percentage here is an example under today\'s rules; confirm yours with an accountant.',
-    nivelNome1: 'Counter helper', nivelNome2: 'Hands in the dough', nivelNome3: 'Oven keeper', nivelNome4: 'Cookie decorator', nivelNome5: 'Icing master', nivelNome6: 'Master baker', nivelNome7: 'Keeper of the board',
+    nivelNome1: 'Counter helper', nivelNome2: 'Hands in the dough', nivelNome3: 'Oven keeper', nivelNome4: 'Cookie decorator', nivelNome5: 'Icing master', nivelNome6: 'Master baker', nivelNome7: 'Keeper of the board', nivelNome8: 'Fair price', nivelNome9: 'Full bakery', nivelNome10: 'Oven legend',
   },
 };
 
