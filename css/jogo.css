@@ -120,3 +120,7 @@
 @media (max-width: 900px) { .porao-topo { grid-template-columns: 1fr; } .av { flex-basis: 33.33%; } }
 @media (max-width: 560px) { .av { flex-basis: 50%; } .av-placa b { font-size: 1rem; } .dias-bar li { grid-template-columns: 6.4rem 1fr 3.9rem; } .quadro th, .quadro td { padding-inline: .25rem; font-size: .92rem; } }
 @media print { .alcapao { display: none; } }
+
+/* janela de entrar: ícone do tamanho do texto */
+.marca-prov { width: 22px; height: 22px; flex: none; }
+.provedores .btn { display: flex; align-items: center; justify-content: center; gap: .7rem; width: 100%; }
