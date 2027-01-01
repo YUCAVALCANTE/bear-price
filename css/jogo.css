@@ -138,3 +138,11 @@
 .comodo { position: relative; } .comodo:has(> .marco-anda) { z-index: 3; }
 .marco-anda { position: absolute; z-index: 3; right: -7%; top: 30%; width: 29%; pointer-events: none; } .marco-anda img { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 3px #0006); }
 @media (max-width: 720px) { .marco-anda { right: -9%; top: 26%; width: 34%; } }
+
+/* conquista nova: o biscoito cresce no forno, estufa e assenta; uma vez só */
+.novas li > :first-child { animation: biscoito-cresce 0.95s ease-out 0.35s both; transform-origin: 50% 100%; }
+.novas li:nth-child(2) > :first-child { animation-delay: 0.8s; }
+.novas li:nth-child(3) > :first-child { animation-delay: 1.25s; }
+@keyframes biscoito-cresce { 0% { opacity: 0; transform: scale(.55, .28); } 30% { opacity: 1; } 62% { transform: scale(1.05, 1.13); } 82% { transform: scale(1.03, .95); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .novas li > :first-child { animation: none; } }
+.sem-movimento .novas li > :first-child { animation: none; }
