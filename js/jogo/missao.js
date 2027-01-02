@@ -1,5 +1,6 @@
 // Bear.price: uma missão inteira em tela focada.
 // Abertura (o caso e a ideia) → etapas → situação nova (transferência) → regra para o caderno → resultado e próxima missão.
+import { aindaFechada } from './cuidados.js';
 import { t, tx, L, nomeMundo } from './i18n.js';
 import { h, rico, ricoBlocos, fala, anunciar, limpar, canto, bicho } from './ui.js';
 import * as E from './estado.js';
@@ -20,9 +21,12 @@ const FALAS_OK = [
 ];
 const falaDeImposto = o => /imposto|Simples Nacional/i.test(JSON.stringify(o));
 
+// Nas perguntas de resposta pronta, chutar até acertar não dá a marca máxima. Onde se monta, roda ou escreve, tentar faz parte e não conta.
+const RESPOSTA = ['escolha', 'multipla', 'classificar', 'ordenar', 'numero'];
+
 export function telaMissao(C, raiz, id) {
   const mi = daMissao(C, id), av = E.ehAvancada(id);
-  if (!mi || !liberada(C, id)) { location.hash = av && mi ? '#/porao' : '#/'; return; }
+  if (!mi || !liberada(C, id)) { if (mi) aindaFechada(); location.replace(av && mi ? '#/porao' : '#/'); return; }
   // no Porão, a missão usa as mesmas telas; mudam o cenário, o caminho de volta e a lista de onde sai a próxima
   const mundo = av ? { numero: 99, missoes: C.avancado.ordem } : C.mundos[mi.mundo - 1], nn = String(mundo.numero).padStart(2, '0');
   const reg = E.missao(id);
@@ -63,7 +67,7 @@ export function telaMissao(C, raiz, id) {
   function exercicio(ex, transf, indice) {
     const x = montarExercicio(ex), lab = ex.tipo === 'lab';
     const retorno = h('div', { class: 'retorno', hidden: true });
-    let pista = 0, demo = false, resolvido = false, certeza = null;
+    let chutes = 0, pista = 0, demo = false, resolvido = false, certeza = null;
     const n = ex.pistas.length;
     const certezaEl = lab ? null : h('fieldset', { class: 'certeza', hidden: true }, h('legend', {}, t('certeza')),
       [1, 2, 3].map(k => { const i = `cz-${k}`; return h('label', { for: i, class: 'cz' }, h('input', { type: 'radio', name: 'certeza', id: i, value: String(k), class: 'visualmente-oculto', onchange: () => { certeza = k; } }), h('span', {}, t(`certeza${k}`))); }));
@@ -98,7 +102,7 @@ export function telaMissao(C, raiz, id) {
         resolvido = true; x.travar();
         if (certezaEl) { if (certeza) certezaEl.querySelectorAll('input').forEach(i => { i.disabled = true; }); else certezaEl.hidden = true; }
         const primeira = transf ? !reg.transf : !reg.etapas[indice];
-        E.registrarEtapa(id, indice, { pista, demo, transf });
+        E.registrarEtapa(id, indice, { pista, demo, transf, erro: chutes });
         if (primeira) { const g = (transf ? XP_TRANSF : XP_ETAPA) / (demo ? 2 : 1); xpGanho += g; E.ganharXp(g); }
         retorno.className = 'retorno ok';
         limpar(retorno).append(h('p', { class: 'retorno-tit' }, t('certo')), certeza === 3 ? h('p', { class: 'calibra' }, t('calibrou')) : null, r.porque ? rico(r.porque) : null, ricoBlocos(ex.explica));
@@ -106,6 +110,7 @@ export function telaMissao(C, raiz, id) {
         limpar(F.botoes).append(botao(t('seguir'), 'morango', () => ir(passo + 1)));
         F.botoes.querySelector('button').focus({ preventScroll: true });
       } else {
+        if (RESPOSTA.includes(ex.tipo)) chutes++;
         E.registrarErro(id, r.detalhe || '');
         retorno.className = 'retorno nao';
         const dar = pista === 0;
